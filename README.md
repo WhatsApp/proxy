@@ -196,7 +196,7 @@ docker ps
 
 ## Kubernetes deployment
 
-If you would like to configure your proxy using Kubernetes, or run the Docker runtime through Kubernetes, please see our [Helm chart README](./charts/README.md)
+If you would like to configure your proxy using Kubernetes, or run the Docker runtime through Kubernetes, please see our [Helm chart README](./charts/README.md). The chart is published at `https://whatsapp.github.io/proxy`.
 
 Read more about other type of deployments [here](/docs/deployments.md).
 

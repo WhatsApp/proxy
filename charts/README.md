@@ -9,7 +9,7 @@ This guide outlines how to utilize the [Helm chart](https://helm.sh/) for whatsa
 **NOTE**: This is quite an advanced topic and requires general knowledge around kubernetes and deployments of containers in distributed infrastructure. A healthy knowledge of kubernetes is required to deploy this.
 
 [<img alt="github" src="https://img.shields.io/badge/github-WhatsApp/proxy-8da0cb?style=for-the-badge&labelColor=555555&logo=github" height="20">](https://github.com/WhatsApp/proxy)
-[<img alt="build status" src="https://img.shields.io/github/workflow/status/WhatsApp/proxy/ci/main?style=for-the-badge" height="20">](https://github.com/WhatsApp/proxy/actions?query=branch%3Amain)
+[![CI](https://github.com/WhatsApp/proxy/actions/workflows/ci.yml/badge.svg)](https://github.com/WhatsApp/proxy/actions/workflows/ci.yml)
 
 ## Before you begin
 
@@ -27,23 +27,25 @@ Get the latest [Helm release](https://github.com/helm/helm#install).
 
 Once you have Helm installed, add the repo as follows:
 
-**TBD**
-
-<!-- ```console
-helm repo add whatsapp_proxy https://WhatsApp.github.io/proxy
+```console
+helm repo add whatsapp-proxy https://whatsapp.github.io/proxy
 helm repo update
-``` -->
-
-WhatsApp Proxy Helm charts can be also found on [ArtifactHub](https://artifacthub.io/packages/search?repo=WhatsApp).
+```
 
 ## Search and install charts
 
 ```console
-helm search repo WhatsApp/
-helm install my-release WhatsApp/<chart>
+helm search repo whatsapp-proxy
+helm install my-release whatsapp-proxy/whatsapp-proxy-chart
 ```
 
-**_NOTE_**: For instructions on how to install a chart follow instructions in its `README.md`.
+You can also install from a local clone of this repository:
+
+```console
+helm install my-release ./charts/whatsapp-proxy-chart
+```
+
+Chart configuration, ports, and cloud-specific overrides are documented in the [chart README](./whatsapp-proxy-chart/README.md). For a walkthrough of creating an EKS or GKE cluster and installing the chart, see the [deployment guide](./whatsapp-proxy-chart/deployments/README.md).
 
 ## Contributing
 
