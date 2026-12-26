@@ -1,22 +1,46 @@
-1. Get the application URL by running these commands:
-{{- if .Values.ingress.enabled }}
-{{- range $host := .Values.ingress.hosts }}
-  {{- range .paths }}
-  http{{ if $.Values.ingress.tls }}s{{ end }}://{{ $host.host }}{{ .path }}
-  {{- end }}
-{{- end }}
-{{- else if contains "NodePort" .Values.service.type }}
-  export NODE_PORT=$(kubectl get --namespace {{ .Release.Namespace }} -o jsonpath="{.spec.ports[0].nodePort}" services {{ include "whatsapp-proxy-chart.fullname" . }})
-  export NODE_IP=$(kubectl get nodes --namespace {{ .Release.Namespace }} -o jsonpath="{.items[0].status.addresses[0].address}")
-  echo http://$NODE_IP:$NODE_PORT
-{{- else if contains "LoadBalancer" .Values.service.type }}
+WhatsApp Proxy is a TCP proxy. HTTP requests to the chat or media ports will not return a web page.
+
+1. Get the proxy endpoint:
+{{- if contains "LoadBalancer" .Values.service.type }}
      NOTE: It may take a few minutes for the LoadBalancer IP to be available.
-           You can watch the status of by running 'kubectl get --namespace {{ .Release.Namespace }} svc -w {{ include "whatsapp-proxy-chart.fullname" . }}'
-  export SERVICE_IP=$(kubectl get svc --namespace {{ .Release.Namespace }} {{ include "whatsapp-proxy-chart.fullname" . }} --template "{{"{{ range (index .status.loadBalancer.ingress 0) }}{{.}}{{ end }}"}}")
-  echo http://$SERVICE_IP:{{ .Values.service.port }}
+           You can watch the status by running:
+           kubectl get --namespace {{ .Release.Namespace }} svc -w {{ include "whatsapp-proxy-chart.fullname" . }}
+{{- else if contains "NodePort" .Values.service.type }}
+     Export the node IP and the allocated node ports with:
+           kubectl get --namespace {{ .Release.Namespace }} svc {{ include "whatsapp-proxy-chart.fullname" . }}
 {{- else if contains "ClusterIP" .Values.service.type }}
-  export POD_NAME=$(kubectl get pods --namespace {{ .Release.Namespace }} -l "app.kubernetes.io/name={{ include "whatsapp-proxy-chart.name" . }},app.kubernetes.io/instance={{ .Release.Name }}" -o jsonpath="{.items[0].metadata.name}")
-  export CONTAINER_PORT=$(kubectl get pod --namespace {{ .Release.Namespace }} $POD_NAME -o jsonpath="{.spec.containers[0].ports[0].containerPort}")
-  echo "Visit http://127.0.0.1:8080 to use your application"
-  kubectl --namespace {{ .Release.Namespace }} port-forward $POD_NAME 8080:$CONTAINER_PORT
+     This Service is cluster-internal. From inside the cluster, use:
+           {{ include "whatsapp-proxy-chart.fullname" . }}.{{ .Release.Namespace }}.svc
+{{- else }}
+           kubectl get --namespace {{ .Release.Namespace }} svc {{ include "whatsapp-proxy-chart.fullname" . }}
 {{- end }}
+
+2. In WhatsApp, set the proxy host to that address and use the ports exposed by this release:
+{{- if .Values.service.https_port }}
+   Chat HTTPS: {{ .Values.service.https_port }}
+{{- end }}
+{{- if .Values.service.http_port }}
+   Chat HTTP:  {{ .Values.service.http_port }}
+{{- end }}
+{{- if .Values.service.jabber_port }}
+   Chat XMPP:  {{ .Values.service.jabber_port }}
+{{- end }}
+{{- if .Values.service.media_port }}
+   Media:      {{ .Values.service.media_port }}
+{{- end }}
+{{- if .Values.service.https_proxy_port }}
+   Chat HTTPS (PROXY protocol): {{ .Values.service.https_proxy_port }}
+{{- end }}
+{{- if .Values.service.http_proxy_port }}
+   Chat HTTP (PROXY protocol):  {{ .Values.service.http_proxy_port }}
+{{- end }}
+{{- if .Values.service.jabber_proxy_port }}
+   Chat XMPP (PROXY protocol):  {{ .Values.service.jabber_proxy_port }}
+{{- end }}
+{{- if .Values.service.media_proxy_port }}
+   Media (PROXY protocol):      {{ .Values.service.media_proxy_port }}
+{{- end }}
+
+3. HAProxy statistics and metrics stay on the internal Service:
+   {{ include "whatsapp-proxy-chart.fullname" . }}-metrics:8199
+   Metrics path: {{ .Values.haproxy.stats.metricsPath }}

@@ -65,7 +65,7 @@ spec:
     - port: {{ .Values.service.media_proxy_port }}
       targetPort: 7777
       protocol: TCP
-      name: media
+      name: media-proxy
     {{- end}}
 
 
